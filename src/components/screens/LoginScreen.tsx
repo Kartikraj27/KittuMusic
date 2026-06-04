@@ -92,9 +92,33 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(bodyPayload),
       });
+      
+      const contentType = resp.headers.get("content-type");
+      if (!resp.ok) {
+        let serverError = `HTTP ${resp.status}`;
+        try {
+          if (contentType && contentType.includes("application/json")) {
+            const errData = await resp.json();
+            serverError = errData.error || serverError;
+          } else {
+            const text = await resp.text();
+            if (text && text.length < 120) {
+              serverError = text;
+            }
+          }
+        } catch (_) {}
+        setErrorMsg(`OTP dispatch failed: ${serverError}`);
+        return;
+      }
+
+      if (!contentType || !contentType.includes("application/json")) {
+        setErrorMsg("Failed to connect to backend: Response was not valid JSON. Ensure the server has booted fully.");
+        return;
+      }
+
       const data = await resp.json();
 
-      if (resp.ok && data.success) {
+      if (data.success) {
         triggerSimulationBanner(
           data.simulatedOtp, 
           isMobile ? "SMS" : "EMAIL"
@@ -103,9 +127,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
       } else {
         setErrorMsg(data.error || "Failed to trigger OTP delivery script.");
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("OTP send issue:", err);
-      setErrorMsg("Network failure connecting to OTP auth systems.");
+      setErrorMsg(`Network connection failed: ${err?.message || "Could not reach authentication services."}`);
     } finally {
       setIsLoading(false);
     }
