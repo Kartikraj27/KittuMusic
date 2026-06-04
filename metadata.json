@@ -1,0 +1,6 @@
+{
+  "name": "Kittu Music",
+  "description": "An elegant music helper and player that seamlessly searches songs and streams audio utilizing YouTube video embeds, styled beautifully with a high-contrast dark theme inspired by Spotify.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
