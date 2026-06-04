@@ -23,8 +23,9 @@ declare global {
   }
 }
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// Safe path definitions for both ESM (development) and CommonJS (production bundle)
+const runtimeFilename = typeof __filename !== "undefined" ? __filename : fileURLToPath(import.meta.url);
+const runtimeDirname = typeof __dirname !== "undefined" ? __dirname : path.dirname(runtimeFilename);
 
 // --- SIMULATED MONGODB DATA STORE & COLLECTIONS ---
 const MONGODB_PATH = path.join(process.cwd(), "mongodb_sim.json");
